@@ -12,7 +12,10 @@ const labels = {
 const pageIntro = {
   about:['सदस्यको विश्वासबाट सुरु भएको समुदायमा आधारित सहकारी।','A community cooperative built on member trust.'], chair:['सहकार्य, पारदर्शिता र सदस्य समृद्धिप्रतिको प्रतिबद्धता।','Our commitment to cooperation, transparency and member prosperity.'], board:['सदस्यले निर्वाचित गरेको नेतृत्व र व्यवस्थापन टोली।','Member elected leadership and management team.'], committees:['सहकारीका समिति, जिम्मेवारी र सदस्यहरू।','Cooperative committees and their members.'], branches:['देवदहभरिका सेवा स्थान र तिनका टोली।','Our service locations and teams across Devdaha.'], services:['सदस्यको बचत, कर्जा र दैनिक वित्तीय आवश्यकताका सेवाहरू।','Savings, credit and everyday financial services.'], savings:['उपलब्ध बचत विकल्पबारे नजिकको शाखामा बुझ्नुहोस्।','Ask a nearby branch about current savings options.'], loans:['सदस्यको आवश्यकता र योग्यताअनुसार जिम्मेवार कर्जा सेवा।','Responsible credit for eligible member needs.'], remittance:['बिल भुक्तानी, रेमिट्यान्स र मोबाइल सुविधा।','Bill payment, remittance and mobile services.'], insurance:['सदस्यका लागि उपलब्ध सुरक्षा तथा बीमा सहयोग।','Member protection and insurance support.'], news:['सहकारीका ताजा सूचना, गतिविधि र घोषणा।','Latest notices, activities and announcements.'], publications:['आवधिक प्रतिवेदन खोज्नुहोस् र PDF डाउनलोड गर्नुहोस्।','Search periodic reports and download PDFs.'], gallery:['सहकारीका कार्यक्रम र सामुदायिक गतिविधिका तस्बिर।','Photos from cooperative and community activities.'], careers:['रिक्त पद, योग्यता, आवश्यक कागजात र आवेदन जानकारी।','Vacancies, eligibility and application information.'], csr:['समुदायसँगको सहकार्यमा भएका काम र कार्यक्रम।','Community programmes and cooperative contributions.'], contact:['हामीसँग सम्पर्क गर्नुहोस् वा नजिकको शाखा भेट्नुहोस्।','Contact us or visit your nearest branch.']
 };
-const L = (ne,en,lang) => lang==='ne' ? (ne||en||'') : (en||ne||'');
+const cleanNepali = value => String(value || '')
+  .replace(/\u093e\u0947/g, '\u094b')
+  .replace(/\u093e\u0948/g, '\u094c');
+const L = (ne,en,lang) => lang==='ne' ? cleanNepali(ne||en) : (en||ne||'');
 const A = ({to,children,...props}) => <a href={to} {...props}>{children}</a>;
 function App(){
   const [lang,setLang]=useState('ne'),[data,setData]=useState(null),[menu,setMenu]=useState(false),[query,setQuery]=useState('');

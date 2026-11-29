@@ -50,3 +50,35 @@ body.ne .footer a{font-size:13px;line-height:1.85}
   body.ne .inner-hero p,
   body.ne .page-copy{font-size:14px}
 }
+
+/* Stronger institutional header and wider desktop navigation. */
+body.ne{font-family:'Noto Sans Devanagari','Mukta','DM Sans',sans-serif}
+body.ne h1,
+body.ne h2,
+body.ne h3,
+body.ne h4,
+body.ne .brand strong,
+body.ne .navlinks,
+body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
+.mast .brand strong{font-size:21px;font-weight:800;line-height:1.35}
+.mast .brand small{font-size:12px;font-weight:600;letter-spacing:.11em;margin-top:4px}
+.navlinks{flex:1;justify-content:space-between;gap:20px;font-size:14px;font-weight:800}
+.drop>button{font-size:14px;font-weight:800}
+.dropmenu a{font-size:13px;font-weight:700}
+.navactions{margin-left:28px}
+
+@media(max-width:850px){
+  .navlinks{justify-content:flex-start;font-size:15px}
+  .navactions{margin-left:auto}
+  .navlinks>a,
+  .drop>button{font-weight:800}
+}
+
+@media(max-width:580px){
+  .mast .wrap{height:94px;gap:10px}
+  .mast .brand{gap:11px}
+  .mast .brand img{width:60px;height:60px;flex:0 0 60px}
+  .mast .brand strong{font-size:16px;line-height:1.4}
+  .mast .brand small{font-size:10px;line-height:1.45;letter-spacing:.08em}
+  body.ne h1{font-size:clamp(36px,10.5vw,44px);line-height:1.18;letter-spacing:-.02em}
+}
