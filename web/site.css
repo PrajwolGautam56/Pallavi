@@ -76,9 +76,10 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
 
 @media(max-width:580px){
   .mast .wrap{height:94px;gap:10px}
-  .mast .brand{gap:11px}
+  .mast .brand{gap:11px;width:100%;min-width:0}
+  .mast .brand span{min-width:0;display:block}
   .mast .brand img{width:60px;height:60px;flex:0 0 60px}
-  .mast .brand strong{font-size:16px;line-height:1.4}
-  .mast .brand small{font-size:10px;line-height:1.45;letter-spacing:.08em}
+  .mast .brand strong{font-size:15px;line-height:1.4;white-space:normal}
+  .mast .brand small{font-size:10px;line-height:1.45;letter-spacing:.06em;white-space:normal}
   body.ne h1{font-size:clamp(36px,10.5vw,44px);line-height:1.18;letter-spacing:-.02em}
 }
