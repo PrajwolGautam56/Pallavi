@@ -84,8 +84,9 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
   body.ne h1{font-size:clamp(36px,10.5vw,44px);line-height:1.18;letter-spacing:-.02em}
 }
 
-/* A calmer, fully readable commitment card. */
-.hero .wrap{padding-right:340px}
+/* Commitment card removed from the homepage hero. */
+.hero .wrap{padding-right:0}
+.floatcard{display:none!important}
 .floatcard{right:max(24px,calc((100vw - 1160px)/2));bottom:50%;transform:translateY(50%);width:290px;padding:28px;border-radius:14px;border-top:4px solid var(--lime);box-shadow:0 24px 65px #00180e52}
 .floatcard small{font-size:11px;font-weight:800;letter-spacing:.1em}
 .floatcard b{font-size:19px;line-height:1.55;margin:10px 0 18px}
@@ -125,8 +126,8 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
 
 @media(max-width:580px){
   .hero,.hero .wrap{min-height:0}
-  .hero .wrap{display:block;padding-bottom:28px}
-  .herocopy{padding:52px 0 22px}
+  .hero .wrap{display:block;padding-bottom:0}
+  .herocopy{padding:52px 0 48px}
   .hero-note{margin-top:25px}
   .floatcard{position:relative;inset:auto;transform:none;width:100%;padding:22px 20px;margin:0;border-radius:12px}
   .floatcard b{font-size:18px;margin-bottom:13px}
