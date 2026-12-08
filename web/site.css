@@ -51,6 +51,35 @@ body.ne .footer a{font-size:13px;line-height:1.85}
   body.ne .page-copy{font-size:14px}
 }
 
+/* Stronger public navigation and cooperative identity. */
+.mast .brand strong{font-size:21px;line-height:1.35}
+.mast .brand small{font-size:12px;line-height:1.5}
+.navlinks{gap:20px;font-size:15px;font-weight:800}
+.drop>button{font-size:15px;font-weight:800}
+.navlinks>a,.drop>button{padding-top:17px;padding-bottom:17px}
+.navactions .pill{font-size:15px;padding:13px 20px}
+
+/* Multi-image hero slider controls. */
+.hero-slider-controls{position:absolute;z-index:3;right:24px;bottom:28px;display:flex;align-items:center;gap:12px}
+.hero-slider-controls>button{width:38px;height:38px;border:1px solid #ffffff75;border-radius:50%;background:#0b3528b8;color:#fff;font-size:27px;line-height:1}
+.hero-slider-controls>div{display:flex;align-items:center;gap:7px}
+.hero-slider-controls>div button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#ffffff80}
+.hero-slider-controls>div button.active{width:27px;border-radius:8px;background:var(--lime)}
+
+@media(max-width:850px){
+  .navlinks{font-size:16px}
+  .drop>button{font-size:16px}
+  .hero-slider-controls{right:20px;bottom:18px}
+}
+
+@media(max-width:580px){
+  .mast .brand strong{font-size:16px}
+  .mast .brand small{font-size:9px}
+  .navactions .pill{font-size:15px}
+  .hero-slider-controls{right:16px;bottom:12px}
+  .hero-slider-controls>button{width:34px;height:34px}
+}
+
 /* Stronger institutional header and wider desktop navigation. */
 body.ne{font-family:'Noto Sans Devanagari','Mukta','DM Sans',sans-serif}
 body.ne h1,
