@@ -434,33 +434,28 @@ function App() {
     let content = null;
     if (slug === "about")
       content = (
-        <>
-          <h2 className="inner-heading">
-            {lang === "ne" ? "पल्लवीको यात्रा" : "Our story"}
-          </h2>
-          <p className="page-copy">{L(hp.aboutNe, hp.aboutEn, lang)}</p>
-          <div className="grid3">
-            {[
-              [
-                lang === "ne" ? "दृष्टि" : "Our vision",
-                lang === "ne"
-                  ? "प्रविधिमैत्री, सहज र प्रभावकारी सेवा दिने उत्कृष्ट सहकारी।"
-                  : "To be an excellent cooperative delivering accessible, effective services.",
-              ],
-              [
-                lang === "ne" ? "ध्येय" : "Our mission",
-                lang === "ne"
-                  ? "उद्यमशीलता र दिगो व्यवसाय प्रवर्द्धनमार्फत समुदायमा आधारित सहकारीलाई सुदृढ गर्नु।"
-                  : "To strengthen a community based cooperative through sustainable enterprise.",
-              ],
-            ].map(([a, b]) => (
-              <article className="service" key={a}>
-                <h3>{a}</h3>
-                <p>{b}</p>
-              </article>
-            ))}
+        <div className="about-detail">
+          <section className="about-story-block">
+            <div>
+              <div className="eyebrow">{lang === "ne" ? "हाम्रो यात्रा" : "OUR JOURNEY"}</div>
+              <h2>{lang === "ne" ? "समुदायको विश्वासबाट बनेको संस्था" : "Built through community trust"}</h2>
+            </div>
+            <p className="page-copy">{L(hp.aboutNe, hp.aboutEn, lang)}</p>
+          </section>
+          <div className="about-facts">
+            <article><strong>२०६०</strong><span>{lang === "ne" ? "नवदुर्गा बचत समूहको सुरुआत" : "Nava Durga Savings Group began"}</span></article>
+            <article><strong>२३</strong><span>{lang === "ne" ? "संस्थापक सदस्य" : "Founding members"}</span></article>
+            <article><strong>२०६८</strong><span>{lang === "ne" ? "पल्लवी सहकारीको औपचारिक दर्ता" : "Pallabi formally registered"}</span></article>
           </div>
-        </>
+          <h2 className="inner-heading">{lang === "ne" ? "हामी किन काम गर्छौं" : "What guides our work"}</h2>
+          <div className="purpose-grid">
+            {[
+              ["◉", lang === "ne" ? "सदस्य केन्द्रित सेवा" : "Member-first service", lang === "ne" ? "सदस्यको आवश्यकता सुनेर सहज, जिम्मेवार र सम्मानजनक वित्तीय सेवा प्रदान गर्ने।" : "Deliver accessible, responsible and respectful financial services shaped by member needs."],
+              ["◇", lang === "ne" ? "पारदर्शिता र विश्वास" : "Transparency and trust", lang === "ne" ? "स्पष्ट प्रक्रिया, उत्तरदायी नेतृत्व र सुरक्षित वित्तीय अभ्यासमार्फत दीर्घकालीन विश्वास निर्माण गर्ने।" : "Build lasting trust through clear processes, accountable leadership and safe financial practice."],
+              ["✦", lang === "ne" ? "समुदायको उन्नति" : "Community progress", lang === "ne" ? "बचत, कर्जा, शिक्षा र स्थानीय पहलमार्फत परिवार तथा समुदायको दिगो विकासमा योगदान गर्ने।" : "Support sustainable family and community progress through savings, credit, education and local initiatives."],
+            ].map(([icon, title, text]) => <article className="purpose-card" key={title}><i>{icon}</i><h3>{title}</h3><p>{text}</p></article>)}
+          </div>
+        </div>
       );
     else if (slug === "vision" || slug === "mission") {
       const item = c[slug] || {};
@@ -498,6 +493,21 @@ function App() {
             <p className="page-copy">
               {L(item.bodyNe || fallback[0], item.bodyEn || fallback[1], lang)}
             </p>
+            <div className="direction-grid">
+              {(slug === "vision"
+                ? [
+                    [lang === "ne" ? "प्रविधिमैत्री पहुँच" : "Digital access", lang === "ne" ? "सदस्यले सजिलै बुझ्ने र प्रयोग गर्न सक्ने आधुनिक सेवा प्रणाली विकास गर्ने।" : "Develop modern services that members can easily understand and use."],
+                    [lang === "ne" ? "विश्वसनीय संस्था" : "Trusted institution", lang === "ne" ? "पारदर्शिता, सुशासन र सुरक्षित अभ्यासमा आधारित नमुना सहकारी बन्ने।" : "Become a model cooperative grounded in transparency, governance and safe practice."],
+                    [lang === "ne" ? "समावेशी समृद्धि" : "Inclusive prosperity", lang === "ne" ? "महिला, युवा, उद्यमी र सबै सदस्यलाई अवसरसँग जोड्दै साझा समृद्धि अघि बढाउने।" : "Connect women, youth, entrepreneurs and every member with opportunities for shared prosperity."],
+                  ]
+                : [
+                    [lang === "ne" ? "बचत र वित्तीय अनुशासन" : "Savings discipline", lang === "ne" ? "नियमित बचत, वित्तीय साक्षरता र जिम्मेवार आर्थिक व्यवहारलाई प्रोत्साहन गर्ने।" : "Encourage regular savings, financial literacy and responsible financial habits."],
+                    [lang === "ne" ? "उद्यम र रोजगारी" : "Enterprise and livelihoods", lang === "ne" ? "उत्पादनशील कर्जा, परामर्श र सहकार्यबाट स्थानीय उद्यम तथा रोजगारीलाई सहयोग गर्ने।" : "Support local enterprise and livelihoods through productive credit, guidance and cooperation."],
+                    [lang === "ne" ? "गुणस्तरीय सदस्य सेवा" : "Quality member service", lang === "ne" ? "छिटो, सहज, निष्पक्ष र प्रविधिसहितको सेवा प्रत्येक सदस्यसम्म पुर्‍याउने।" : "Provide every member with prompt, accessible, fair and technology-enabled service."],
+                    [lang === "ne" ? "सुशासन र सहभागिता" : "Governance and participation", lang === "ne" ? "सदस्य सहभागिता, उत्तरदायित्व र पारदर्शी निर्णय प्रक्रियालाई संस्थागत गर्ने।" : "Institutionalize member participation, accountability and transparent decision-making."],
+                  ]
+              ).map(([title, text]) => <section key={title}><h3>{title}</h3><p>{text}</p></section>)}
+            </div>
           </div>
         </article>
       );
