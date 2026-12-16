@@ -51,6 +51,61 @@ body.ne .footer a{font-size:13px;line-height:1.85}
   body.ne .page-copy{font-size:14px}
 }
 
+/* Clearer half-page hero: the uploaded banner stays fully visible. */
+.hero,.hero .wrap{min-height:430px}
+.hero:before{
+  background:
+    linear-gradient(90deg,#0b3829ed 0%,#0d432fc9 39%,#0d432f24 68%,transparent 100%),
+    var(--hero-image,linear-gradient(125deg,#0d3927,#176b39)) right center/contain no-repeat;
+  opacity:1;
+}
+.herocopy{padding:46px 0}
+.hero-note{margin-top:24px}
+
+/* Distinct Vision/Mission pages with admin-managed banners. */
+.vision-mission-page{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#f7f9f3;box-shadow:var(--shadow)}
+.vision-mission-page>img{width:100%;height:min(36vw,420px);min-height:240px;object-fit:cover;object-position:center}
+.vision-mission-page>div{padding:38px 42px}
+.vision-mission-page h2{font-size:34px;color:var(--green2);margin:14px 0}
+.vision-mission-page .page-copy{font-size:17px;margin-bottom:0}
+
+/* Organizational tree for board and management teams. */
+.people-tree{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:42px 18px;padding-top:8px}
+.tree-person{position:relative;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 14px 16px;box-shadow:0 10px 28px #113b2712}
+.tree-person:first-child{grid-column:1/-1;justify-self:center;width:min(260px,100%)}
+.tree-person:not(:first-child):before{content:"";position:absolute;left:50%;top:-43px;width:1px;height:42px;background:#a9c2ad}
+.tree-person img,.tree-person-mark{width:104px;height:104px;margin:0 auto 13px;border-radius:50%;object-fit:cover;background:#e8efe5;border:4px solid #f1f5ec}
+.tree-person-mark{display:grid;place-items:center;color:var(--green);font-size:28px}
+.tree-person small{display:block;color:var(--red);font-size:13px;font-weight:800}
+.tree-person b{display:block;color:var(--green2);font-size:17px;margin-top:6px}
+.tree-person span,.tree-person em{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-style:normal}
+.branch-incharge{margin:15px 0 5px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.branch-incharge small,.branch-incharge b{display:block}
+.branch-incharge small{font-size:12px;color:var(--muted)}
+.branch-incharge b{font-size:14px;color:var(--green2);margin:4px 0}
+
+/* Extra navigation items remain bold without crowding desktop widths. */
+.navlinks{gap:12px;font-size:13px;font-weight:800}
+.drop>button{font-size:13px;font-weight:800}
+.navactions{margin-left:16px}
+
+@media(max-width:850px){
+  .people-tree{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navlinks,.drop>button{font-size:16px}
+}
+
+@media(max-width:580px){
+  .hero,.hero .wrap{min-height:430px}
+  .hero:before{background:linear-gradient(90deg,#0b3829e8,#0d432f75),var(--hero-image,linear-gradient(125deg,#0d3927,#176b39)) center/contain no-repeat}
+  .herocopy{padding:38px 0 54px}
+  .vision-mission-page>img{height:240px;min-height:0}
+  .vision-mission-page>div{padding:25px 20px}
+  .vision-mission-page h2{font-size:27px}
+  .people-tree{grid-template-columns:1fr;gap:30px}
+  .tree-person:first-child{grid-column:auto;width:100%}
+  .tree-person:not(:first-child):before{height:30px;top:-31px}
+}
+
 /* Stronger public navigation and cooperative identity. */
 .mast .brand strong{font-size:21px;line-height:1.35}
 .mast .brand small{font-size:12px;line-height:1.5}
@@ -170,4 +225,26 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
   .popup-copy{padding:20px}
   .popup-copy h2{font-size:21px;margin-right:38px}
   .popup-close{right:10px;top:10px}
+}
+
+/* Final responsive overrides for the expanded navigation and clear banner. */
+.navlinks{gap:12px;font-size:13px;font-weight:800}
+.drop>button{font-size:13px;font-weight:800}
+.navactions{margin-left:16px}
+.hero,.hero .wrap{min-height:430px}
+.hero:before{
+  background:linear-gradient(90deg,#0b3829ed 0%,#0d432fc9 39%,#0d432f24 68%,transparent 100%),var(--hero-image,linear-gradient(125deg,#0d3927,#176b39)) right center/contain no-repeat;
+  opacity:1;
+}
+.herocopy{padding:46px 0}
+.hero-note{margin-top:24px}
+
+@media(max-width:850px){
+  .navlinks,.drop>button{font-size:16px}
+}
+
+@media(max-width:580px){
+  .hero,.hero .wrap{min-height:430px}
+  .hero:before{background:linear-gradient(90deg,#0b3829e8,#0d432f75),var(--hero-image,linear-gradient(125deg,#0d3927,#176b39)) center/contain no-repeat}
+  .herocopy{padding:38px 0 54px}
 }

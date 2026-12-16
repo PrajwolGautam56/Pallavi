@@ -9,8 +9,11 @@ const labels = {
   ne: {
     home: "गृहपृष्ठ",
     about: "हाम्रो परिचय",
+    vision: "हाम्रो दृष्टि",
+    mission: "हाम्रो ध्येय",
     chair: "अध्यक्षको सन्देश",
     board: "सञ्चालक समिति",
+    management: "व्यवस्थापन टोली",
     committees: "समिति तथा उपसमिति",
     branches: "शाखा तथा सेवा केन्द्र",
     services: "हाम्रा सेवाहरू",
@@ -19,7 +22,8 @@ const labels = {
     remittance: "रेमिट्यान्स",
     insurance: "बीमा तथा सुरक्षा",
     news: "समाचार तथा सूचना",
-    publications: "प्रतिवेदन तथा प्रकाशन",
+    publications: "वित्तीय प्रतिवेदन",
+    downloads: "डाउनलोड",
     gallery: "ग्यालरी",
     careers: "करियर",
     csr: "सामाजिक उत्तरदायित्व",
@@ -28,8 +32,11 @@ const labels = {
   en: {
     home: "Home",
     about: "About us",
+    vision: "Our Vision",
+    mission: "Our Mission",
     chair: "Chairperson message",
     board: "Board of directors",
+    management: "Management team",
     committees: "Committees",
     branches: "Branches & service centres",
     services: "Services",
@@ -38,7 +45,8 @@ const labels = {
     remittance: "Remittance",
     insurance: "Insurance",
     news: "News & notices",
-    publications: "Reports & publications",
+    publications: "Financial reports",
+    downloads: "Downloads",
     gallery: "Gallery",
     careers: "Careers",
     csr: "Community & CSR",
@@ -50,13 +58,25 @@ const pageIntro = {
     "सदस्यको विश्वासबाट सुरु भएको समुदायमा आधारित सहकारी।",
     "A community cooperative built on member trust.",
   ],
+  vision: [
+    "पल्लवीको दीर्घकालीन दृष्टि र संस्थागत दिशा।",
+    "Pallabi's long-term vision and institutional direction.",
+  ],
+  mission: [
+    "सदस्य र समुदायका लागि हाम्रो ध्येय र कार्यदिशा।",
+    "Our mission and working direction for members and the community.",
+  ],
   chair: [
     "सहकार्य, पारदर्शिता र सदस्य समृद्धिप्रतिको प्रतिबद्धता।",
     "Our commitment to cooperation, transparency and member prosperity.",
   ],
   board: [
-    "सदस्यले निर्वाचित गरेको नेतृत्व र व्यवस्थापन टोली।",
-    "Member elected leadership and management team.",
+    "सदस्यले निर्वाचित गरेको सञ्चालक नेतृत्व।",
+    "The board leadership elected by members.",
+  ],
+  management: [
+    "संस्थाको दैनिक सेवा सञ्चालन गर्ने व्यवस्थापन टोली।",
+    "The management team responsible for daily operations.",
   ],
   committees: [
     "सहकारीका समिति, जिम्मेवारी र सदस्यहरू।",
@@ -243,6 +263,28 @@ function App() {
         {lang === "ne" ? "विवरण चाँडै थपिनेछ।" : "Details will be added soon."}
       </p>
     );
+  const peopleTree = (items) =>
+    items.length ? (
+      <div className="people-tree">
+        {items.map((x, i) => (
+          <article className="tree-person" key={i}>
+            {x.photo ? (
+              <img src={x.photo} alt={x.nameEn || x.nameNe || ""} />
+            ) : (
+              <div className="tree-person-mark">✦</div>
+            )}
+            <small>{L(x.roleNe, x.roleEn, lang)}</small>
+            <b>{L(x.nameNe, x.nameEn, lang)}</b>
+            {lang === "ne" && x.nameEn && <span>{x.nameEn}</span>}
+            {x.branch && <em>{x.branch}</em>}
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p className="empty-message">
+        {lang === "ne" ? "विवरण चाँडै थपिनेछ।" : "Details will be added soon."}
+      </p>
+    );
   const branchCards = (items) => (
     <div className="branch-grid">
       {items.map((x, i) => (
@@ -252,6 +294,17 @@ function App() {
           </span>
           <h3>{L(x.nameNe, x.nameEn, lang)}</h3>
           <p>{L(x.addressNe, x.addressEn, lang)}</p>
+          {(x.inchargeNe || x.inchargeEn) && (
+            <div className="branch-incharge">
+              <small>
+                {lang === "ne" ? "शाखा इन्चार्ज" : "Branch in-charge"}
+              </small>
+              <b>{L(x.inchargeNe, x.inchargeEn, lang)}</b>
+              {x.inchargePhone && (
+                <a href={`tel:${x.inchargePhone}`}>☎ {x.inchargePhone}</a>
+              )}
+            </div>
+          )}
           {(x.phone || x.mobile) && (
             <a href={`tel:${x.phone || x.mobile}`}>☎ {x.phone || x.mobile}</a>
           )}
@@ -409,7 +462,46 @@ function App() {
           </div>
         </>
       );
-    else if (slug === "chair")
+    else if (slug === "vision" || slug === "mission") {
+      const item = c[slug] || {};
+      const fallback =
+        slug === "vision"
+          ? [
+              "प्रविधिमैत्री, सहज र प्रभावकारी सेवा दिने उत्कृष्ट सहकारी संस्था बन्ने।",
+              "To be an excellent cooperative delivering accessible, technology-friendly and effective services.",
+            ]
+          : [
+              "उद्यमशीलता र दिगो व्यवसाय प्रवर्द्धनमार्फत समुदायमा आधारित सहकारीलाई सुदृढ गर्ने।",
+              "To strengthen a community-based cooperative through enterprise and sustainable business promotion.",
+            ];
+      content = (
+        <article className="vision-mission-page">
+          {item.bannerImage && (
+            <img
+              src={item.bannerImage}
+              alt={L(item.titleNe, item.titleEn, lang)}
+            />
+          )}
+          <div>
+            <div className="eyebrow">
+              {slug === "vision" ? t.vision : t.mission}
+            </div>
+            <h2>
+              {L(
+                item.titleNe ||
+                  (slug === "vision" ? "हाम्रो दृष्टि" : "हाम्रो ध्येय"),
+                item.titleEn ||
+                  (slug === "vision" ? "Our Vision" : "Our Mission"),
+                lang,
+              )}
+            </h2>
+            <p className="page-copy">
+              {L(item.bodyNe || fallback[0], item.bodyEn || fallback[1], lang)}
+            </p>
+          </div>
+        </article>
+      );
+    } else if (slug === "chair")
       content = (
         <article className="message-panel">
           <div className="symbol">✦</div>
@@ -429,15 +521,14 @@ function App() {
       content = (
         <>
           <h2 className="inner-heading">{t.board}</h2>
-          {peopleCards(c.board || [])}
-          {c.management?.length > 0 && (
-            <>
-              <h2 className="inner-heading">
-                {lang === "ne" ? "व्यवस्थापन टोली" : "Management team"}
-              </h2>
-              {peopleCards(c.management)}
-            </>
-          )}
+          {peopleTree(c.board || [])}
+        </>
+      );
+    else if (slug === "management")
+      content = (
+        <>
+          <h2 className="inner-heading">{t.management}</h2>
+          {peopleTree(c.management || [])}
         </>
       );
     else if (slug === "committees")
@@ -602,7 +693,16 @@ function App() {
       </>
     );
   }
-  const links = ["about", "chair", "board", "committees", "branches"];
+  const links = [
+    "about",
+    "vision",
+    "mission",
+    "chair",
+    "board",
+    "management",
+    "committees",
+    "branches",
+  ];
   return (
     <>
       <div className="topline">
@@ -678,9 +778,8 @@ function App() {
               </div>
             </div>
             <A to="/pages/news">{t.news}</A>
-            <A to="/pages/publications">
-              {lang === "ne" ? "प्रतिवेदन" : "Reports"}
-            </A>
+            <A to="/pages/publications">{t.publications}</A>
+            <A to="/pages/publications">{t.downloads}</A>
             <A to="/pages/careers">{t.careers}</A>
             <A to="/pages/contact">{t.contact}</A>
           </div>

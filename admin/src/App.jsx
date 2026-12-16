@@ -15,6 +15,14 @@ const defaultContent = {
     chairMessageEn: "",
     bannerImage: "",
   },
+  vision: { titleNe: "", titleEn: "", bodyNe: "", bodyEn: "", bannerImage: "" },
+  mission: {
+    titleNe: "",
+    titleEn: "",
+    bodyNe: "",
+    bodyEn: "",
+    bannerImage: "",
+  },
   settings: {
     phone: "",
     mobile: "",
@@ -54,6 +62,32 @@ const areas = [
       ["chairMessageNe", "अध्यक्षको सन्देश · नेपाली", "textarea"],
       ["chairMessageEn", "Chairperson’s message · English", "textarea"],
       ["bannerImage", "Hero banner image URL", "image"],
+    ],
+  },
+  {
+    key: "vision",
+    label: "Our Vision",
+    icon: "◉",
+    single: true,
+    fields: [
+      ["titleNe", "दृष्टि शीर्षक · नेपाली"],
+      ["titleEn", "Vision title · English"],
+      ["bodyNe", "दृष्टि विवरण · नेपाली", "textarea"],
+      ["bodyEn", "Vision details · English", "textarea"],
+      ["bannerImage", "Vision page banner", "image"],
+    ],
+  },
+  {
+    key: "mission",
+    label: "Our Mission",
+    icon: "◎",
+    single: true,
+    fields: [
+      ["titleNe", "ध्येय शीर्षक · नेपाली"],
+      ["titleEn", "Mission title · English"],
+      ["bodyNe", "ध्येय विवरण · नेपाली", "textarea"],
+      ["bodyEn", "Mission details · English", "textarea"],
+      ["bannerImage", "Mission page banner", "image"],
     ],
   },
   {
@@ -110,6 +144,9 @@ const areas = [
       ["addressEn", "Address · English", "textarea"],
       ["phone", "Office phone"],
       ["mobile", "Mobile"],
+      ["inchargeNe", "शाखा इन्चार्जको नाम · नेपाली"],
+      ["inchargeEn", "Branch in-charge name · English"],
+      ["inchargePhone", "Branch in-charge phone"],
       ["map", "Map URL"],
     ],
   },
@@ -151,7 +188,7 @@ const areas = [
   },
   {
     key: "publications",
-    label: "Reports & publications",
+    label: "Financial reports",
     icon: "▤",
     fields: [
       ["titleNe", "शीर्षक · नेपाली"],
@@ -347,8 +384,11 @@ export default function App() {
     setLogged(false);
     setContent(defaultContent);
   }
-  function changeHome(key, value) {
-    setContent((c) => ({ ...c, homepage: { ...c.homepage, [key]: value } }));
+  function changeSingle(section, key, value) {
+    setContent((c) => ({
+      ...c,
+      [section]: { ...(c[section] || {}), [key]: value },
+    }));
   }
   function changeItem(index, key, value) {
     setContent((c) => ({
@@ -525,14 +565,7 @@ export default function App() {
                   label={label}
                   type={type}
                   value={content[active]?.[key] ?? ""}
-                  onChange={(v) =>
-                    active === "homepage"
-                      ? changeHome(key, v)
-                      : setContent((c) => ({
-                          ...c,
-                          settings: { ...c.settings, [key]: v },
-                        }))
-                  }
+                  onChange={(v) => changeSingle(active, key, v)}
                   upload={upload}
                   wide={
                     type === "textarea" || type === "image" || type === "pdf"
