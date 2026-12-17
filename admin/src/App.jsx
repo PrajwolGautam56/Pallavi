@@ -434,6 +434,61 @@ export default function App() {
       setBusy(false);
     }
   }
+  async function uploadBannerImages(files) {
+    if (!files.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const results = await Promise.allSettled(
+        files.map(async (file) => {
+          const form = new FormData();
+          form.append("image", file);
+          const response = await fetch(api("/api/admin/media"), {
+            method: "POST",
+            credentials: "include",
+            body: form,
+          });
+          const data = await response.json();
+          if (!response.ok)
+            throw Error(data.error || `Could not upload ${file.name}`);
+          return data.url;
+        }),
+      );
+      const urls = results
+        .filter((result) => result.status === "fulfilled")
+        .map((result) => result.value);
+      const failures = results.filter((result) => result.status === "rejected");
+      if (!urls.length) throw failures[0]?.reason || Error("Upload failed.");
+      setContent((current) => {
+        const existing = current.banners || [];
+        const highestPriority = Math.max(
+          0,
+          ...existing.map((item) => Number(item.priority) || 0),
+        );
+        const slides = urls.map((image, index) => ({
+          titleNe: "",
+          titleEn: "",
+          descriptionNe: "",
+          descriptionEn: "",
+          image,
+          priority: highestPriority + urls.length - index,
+          active: true,
+        }));
+        return { ...current, banners: [...existing, ...slides] };
+      });
+      if (failures.length) {
+        setError(
+          `${failures.length} image(s) could not be uploaded. The successful images have been added as slides.`,
+        );
+      } else {
+        flash(`${urls.length} slide image(s) added. Publish changes to show them.`);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   if (!logged)
     return (
       <div className="login-shell">
@@ -540,18 +595,40 @@ export default function App() {
               <div className="overline">CONTENT MANAGEMENT</div>
               <h1>{current.label}</h1>
               <p>
-                {active === "homepage"
-                  ? "Edit the homepage story and featured announcement."
-                  : active === "settings"
-                    ? "Update public contact details and seasonal office hours."
-                    : "Manage content shown on the public website."}
+                {active === "banners"
+                  ? "Add one slide per item. Upload an image, set its order and activate it; active slides rotate every 5.5 seconds after publishing."
+                  : active === "homepage"
+                    ? "Edit the homepage story and featured announcement."
+                    : active === "settings"
+                      ? "Update public contact details and seasonal office hours."
+                      : "Manage content shown on the public website."}
               </p>
             </div>
-            {!current.single && active !== "adminUsers" && (
+            {active === "banners" ? (
+              <div className="banner-management-actions">
+                <label className="add bulk-upload">
+                  {busy ? "Uploading…" : "Upload multiple images"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={busy}
+                    onChange={(event) => {
+                      const files = [...(event.target.files || [])];
+                      event.target.value = "";
+                      uploadBannerImages(files);
+                    }}
+                  />
+                </label>
+                <button className="add" onClick={addItem} disabled={busy}>
+                  ＋ Add slide
+                </button>
+              </div>
+            ) : !current.single && active !== "adminUsers" ? (
               <button className="add" onClick={addItem}>
                 ＋ Add {current.label.slice(0, -1)}
               </button>
-            )}
+            ) : null}
           </div>
           {error && <div className="error banner-error">{error}</div>}
           {active === "adminUsers" ? (

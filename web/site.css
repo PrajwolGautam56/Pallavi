@@ -182,6 +182,19 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
 .notice-thumb{width:92px;height:66px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
 .notice-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .notice-actions a{border:1px solid #cad9cc;border-radius:6px;padding:8px 10px;color:var(--green);font-size:11px;font-weight:800;white-space:nowrap}
+.notice-open{display:inline;padding:0;border:0;background:transparent;color:var(--green2);font:inherit;font-weight:800;text-align:left;line-height:1.45}
+.notice-open:hover{text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px}
+.notice-media{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left}
+.notice-media img{cursor:pointer}
+.notice-detail-backdrop{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:24px;background:#06170fbd;backdrop-filter:blur(4px)}
+.notice-detail-panel{position:relative;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:14px;background:#fff;box-shadow:0 28px 90px #0007}
+.notice-detail-image{width:100%;max-height:48vh;object-fit:contain;background:#eef2e9}
+.notice-detail-copy{padding:26px 30px 30px}
+.notice-detail-copy .eyebrow{color:var(--green)}
+.notice-detail-copy h2{margin:12px 48px 8px 0;color:var(--green2);font-size:26px;line-height:1.45}
+.notice-detail-copy time{display:block;color:var(--muted);font-size:13px;margin:8px 0 16px}
+.notice-detail-copy p{color:#48564c;font-size:16px;line-height:1.8;white-space:pre-line}
+.notice-detail-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .career-image{width:100%;height:170px;object-fit:cover;border-radius:7px;margin-bottom:15px}
 .career-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
 .pill.outline-dark{background:#fff;color:var(--green);border:1px solid #b9cdbd}
@@ -206,6 +219,8 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
   .notice.has-image{grid-template-columns:48px 78px 1fr}
   .notice-thumb{width:78px;height:60px}
   .notice-actions{grid-column:2/-1;justify-content:flex-start}
+  .notice-detail-copy{padding:21px}
+  .notice-detail-copy h2{font-size:21px}
 }
 
 @media(max-width:580px){

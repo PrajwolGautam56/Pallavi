@@ -149,7 +149,8 @@ function App() {
     [query, setQuery] = useState(""),
     [popupOpen, setPopupOpen] = useState(true),
     [popupIndex, setPopupIndex] = useState(0),
-    [bannerIndex, setBannerIndex] = useState(0);
+    [bannerIndex, setBannerIndex] = useState(0),
+    [selectedNotice, setSelectedNotice] = useState(null);
   const path = window.location.pathname,
     slug = path.startsWith("/pages/")
       ? decodeURIComponent(path.split("/")[2] || "about")
@@ -199,6 +200,14 @@ function App() {
     );
     return () => clearInterval(timer);
   }, [banners.length]);
+  useEffect(() => {
+    if (!selectedNotice) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setSelectedNotice(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selectedNotice]);
   const serviceSet =
     slug === "services"
       ? c.services || []
@@ -369,10 +378,23 @@ function App() {
                     <small>{(x.date || "").slice(5, 7) || "NEWS"}</small>
                   </div>
                   {x.image && (
-                    <img className="notice-thumb" src={x.image} alt="" />
+                    <button
+                      className="notice-media"
+                      onClick={() => setSelectedNotice(x)}
+                      aria-label={L(x.titleNe, x.titleEn, lang)}
+                    >
+                      <img className="notice-thumb" src={x.image} alt="" />
+                    </button>
                   )}
                   <div>
-                    <h3>{L(x.titleNe, x.titleEn, lang)}</h3>
+                    <h3>
+                      <button
+                        className="notice-open"
+                        onClick={() => setSelectedNotice(x)}
+                      >
+                        {L(x.titleNe, x.titleEn, lang)}
+                      </button>
+                    </h3>
                     <p>{L(x.summaryNe, x.summaryEn, lang)}</p>
                   </div>
                   <div className="notice-actions">
@@ -1098,6 +1120,13 @@ function App() {
           ⌖
         </a>
       </div>
+      {selectedNotice && (
+        <NoticeDetailLayer
+          item={selectedNotice}
+          lang={lang}
+          close={() => setSelectedNotice(null)}
+        />
+      )}
       {slug === "home" && popupOpen && currentPopup && (
         <PopupLayer
           item={currentPopup}
@@ -1117,6 +1146,61 @@ function App() {
         ⚙ Admin dashboard
       </a>
     </>
+  );
+}
+
+function NoticeDetailLayer({ item, lang, close }) {
+  return (
+    <div
+      className="notice-detail-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={L(item.titleNe, item.titleEn, lang)}
+      onClick={close}
+    >
+      <article
+        className="notice-detail-panel"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button className="popup-close" onClick={close} aria-label="Close notice">
+          ×
+        </button>
+        {item.image && (
+          <img
+            className="notice-detail-image"
+            src={item.image}
+            alt={L(item.titleNe, item.titleEn, lang)}
+          />
+        )}
+        <div className="notice-detail-copy">
+          <div className="eyebrow">
+            {lang === "ne" ? "समाचार तथा सूचना" : "NEWS & NOTICE"}
+          </div>
+          <h2>{L(item.titleNe, item.titleEn, lang)}</h2>
+          {item.date && <time>{item.date}</time>}
+          {(item.summaryNe || item.summaryEn) && (
+            <p>{L(item.summaryNe, item.summaryEn, lang)}</p>
+          )}
+          <div className="notice-detail-actions">
+            {item.pdf && (
+              <a className="pill" href={item.pdf} target="_blank" rel="noreferrer">
+                {lang === "ne" ? "PDF हेर्नुहोस्" : "View PDF"}
+              </a>
+            )}
+            {(item.detailsUrl || item.url) && (
+              <a
+                className="pill outline-dark"
+                href={item.detailsUrl || item.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {lang === "ne" ? "थप विवरण" : "More details"}
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </div>
   );
 }
 
