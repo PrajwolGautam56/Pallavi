@@ -176,19 +176,22 @@ function App() {
   const activePopups = (c.popups || [])
     .filter((item) => item.active === true || item.active === "true")
     .sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0));
-  const currentPopup = activePopups.length
-    ? activePopups[Math.min(popupIndex, activePopups.length - 1)]
+  const displayedPopups = (c.popupMode || "multiple") === "single"
+    ? activePopups.slice(0, 1)
+    : activePopups;
+  const currentPopup = displayedPopups.length
+    ? displayedPopups[Math.min(popupIndex, displayedPopups.length - 1)]
     : null;
   const activeBanners = (c.banners || [])
     .filter(
       (item) => item.image && (item.active === true || item.active === "true"),
     )
     .sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0));
-  const banners = activeBanners.length
+  const banners = (c.bannerMode || "single") === "multiple" && activeBanners.length
     ? activeBanners
     : hp.bannerImage
       ? [{ image: hp.bannerImage }]
-      : [];
+      : activeBanners.slice(0, 1);
   const currentBanner = banners.length
     ? banners[Math.min(bannerIndex, banners.length - 1)]
     : null;
@@ -1131,15 +1134,15 @@ function App() {
         <PopupLayer
           item={currentPopup}
           lang={lang}
-          count={activePopups.length}
+          count={displayedPopups.length}
           index={popupIndex}
           close={() => setPopupOpen(false)}
           previous={() =>
             setPopupIndex(
-              (i) => (i - 1 + activePopups.length) % activePopups.length,
+              (i) => (i - 1 + displayedPopups.length) % displayedPopups.length,
             )
           }
-          next={() => setPopupIndex((i) => (i + 1) % activePopups.length)}
+          next={() => setPopupIndex((i) => (i + 1) % displayedPopups.length)}
         />
       )}
       <a className="admin-fab" href="/admin/">

@@ -43,6 +43,8 @@ const defaultContent = {
   careers: [],
   banners: [],
   popups: [],
+  bannerMode: "single",
+  popupMode: "multiple",
   csr: [],
   pages: [],
 };
@@ -61,7 +63,6 @@ const areas = [
       ["aboutEn", "About summary · English", "textarea"],
       ["chairMessageNe", "अध्यक्षको सन्देश · नेपाली", "textarea"],
       ["chairMessageEn", "Chairperson’s message · English", "textarea"],
-      ["bannerImage", "Hero banner image URL", "image"],
     ],
   },
   {
@@ -227,20 +228,6 @@ const areas = [
     ],
   },
   {
-    key: "banners",
-    label: "Hero banner slides",
-    icon: "▰",
-    fields: [
-      ["titleNe", "Banner heading · नेपाली"],
-      ["titleEn", "Banner heading · English"],
-      ["descriptionNe", "Banner description · नेपाली", "textarea"],
-      ["descriptionEn", "Banner description · English", "textarea"],
-      ["image", "Banner image", "image"],
-      ["priority", "Display order (higher appears first)", "number"],
-      ["active", "Banner status", "toggle"],
-    ],
-  },
-  {
     key: "popups",
     label: "Homepage popups",
     icon: "▱",
@@ -281,6 +268,20 @@ const areas = [
     ],
   },
 ];
+const bannerArea = {
+  key: "banners",
+  label: "Hero banner slides",
+  icon: "▰",
+  fields: [
+    ["titleNe", "Banner heading · नेपाली"],
+    ["titleEn", "Banner heading · English"],
+    ["descriptionNe", "Banner description · नेपाली", "textarea"],
+    ["descriptionEn", "Banner description · English", "textarea"],
+    ["image", "Banner image", "image"],
+    ["priority", "Display order (higher appears first)", "number"],
+    ["active", "Banner status", "toggle"],
+  ],
+};
 const emptyItem = (area) =>
   Object.fromEntries(
     area.fields.map(([key, , type]) => [
@@ -390,26 +391,28 @@ export default function App() {
       [section]: { ...(c[section] || {}), [key]: value },
     }));
   }
-  function changeItem(index, key, value) {
+  function changeItem(index, key, value, section = active) {
     setContent((c) => ({
       ...c,
-      [active]: c[active].map((item, i) =>
+      [section]: (c[section] || []).map((item, i) =>
         i === index ? { ...item, [key]: value } : item,
       ),
     }));
   }
-  function addItem() {
+  function addItem(section = active) {
+    const area = section === "banners" ? bannerArea : areas.find((a) => a.key === section);
+    if (!area) return;
     setContent((c) => ({
       ...c,
-      [active]: [...(c[active] || []), emptyItem(current)],
+      [section]: [...(c[section] || []), emptyItem(area)],
     }));
     setFilter("");
   }
-  function removeItem(index) {
+  function removeItem(index, section = active) {
     if (!confirm("Remove this item from the website?")) return;
     setContent((c) => ({
       ...c,
-      [active]: c[active].filter((_, i) => i !== index),
+      [section]: (c[section] || []).filter((_, i) => i !== index),
     }));
   }
   async function upload(file, onUrl) {
@@ -595,69 +598,184 @@ export default function App() {
               <div className="overline">CONTENT MANAGEMENT</div>
               <h1>{current.label}</h1>
               <p>
-                {active === "banners"
-                  ? "Add one slide per item. Upload an image, set its order and activate it; active slides rotate every 5.5 seconds after publishing."
-                  : active === "homepage"
-                    ? "Edit the homepage story and featured announcement."
+                {active === "homepage"
+                  ? "Edit homepage content and choose a single hero image or a rotating slideshow here."
+                  : active === "popups"
+                    ? "Choose whether visitors see one popup or can move between multiple active popups."
                     : active === "settings"
                       ? "Update public contact details and seasonal office hours."
                       : "Manage content shown on the public website."}
               </p>
             </div>
-            {active === "banners" ? (
-              <div className="banner-management-actions">
-                <label className="add bulk-upload">
-                  {busy ? "Uploading…" : "Upload multiple images"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    disabled={busy}
-                    onChange={(event) => {
-                      const files = [...(event.target.files || [])];
-                      event.target.value = "";
-                      uploadBannerImages(files);
-                    }}
-                  />
-                </label>
-                <button className="add" onClick={addItem} disabled={busy}>
-                  ＋ Add slide
-                </button>
-              </div>
-            ) : !current.single && active !== "adminUsers" ? (
-              <button className="add" onClick={addItem}>
+            {!current.single && active !== "adminUsers" && (
+              <button className="add" onClick={() => addItem()}>
                 ＋ Add {current.label.slice(0, -1)}
               </button>
-            ) : null}
+            )}
           </div>
           {error && <div className="error banner-error">{error}</div>}
           {active === "adminUsers" ? (
             <AccountManagement />
           ) : current.single ? (
-            <div className="form-grid">
-              {current.fields.map(([key, label, type]) => (
-                <Field
-                  key={key}
-                  field={key}
-                  label={label}
-                  type={type}
-                  value={content[active]?.[key] ?? ""}
-                  onChange={(v) => changeSingle(active, key, v)}
-                  upload={upload}
-                  wide={
-                    type === "textarea" || type === "image" || type === "pdf"
-                  }
-                />
-              ))}
-            </div>
+            <>
+              <div className="form-grid">
+                {current.fields.map(([key, label, type]) => (
+                  <Field
+                    key={key}
+                    field={key}
+                    label={label}
+                    type={type}
+                    value={content[active]?.[key] ?? ""}
+                    onChange={(v) => changeSingle(active, key, v)}
+                    upload={upload}
+                    wide={
+                      type === "textarea" || type === "image" || type === "pdf"
+                    }
+                  />
+                ))}
+              </div>
+              {active === "homepage" && (
+                <section className="media-manager">
+                  <div className="manager-heading">
+                    <div>
+                      <h2>Hero banner</h2>
+                      <p>Single image replaces the hero. Slideshow lets you add several images in one upload.</p>
+                    </div>
+                    <div className="mode-switch" role="radiogroup" aria-label="Hero banner display mode">
+                      {["single", "multiple"].map((mode) => (
+                        <label
+                          className={(content.bannerMode || "single") === mode ? "selected" : ""}
+                          key={mode}
+                        >
+                          <input
+                            type="radio"
+                            name="banner-mode"
+                            value={mode}
+                            checked={(content.bannerMode || "single") === mode}
+                            onChange={() => setContent((c) => ({ ...c, bannerMode: mode }))}
+                          />
+                          {mode === "single" ? "Single image" : "Slideshow"}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                  {(content.bannerMode || "single") === "single" ? (
+                    <Field
+                      field="bannerImage"
+                      label="Single hero banner image"
+                      type="image"
+                      value={
+                        content.homepage?.bannerImage ||
+                        (content.banners || [])
+                          .filter(
+                            (item) =>
+                              item.image &&
+                              (item.active === true || item.active === "true"),
+                          )
+                          .sort(
+                            (a, b) =>
+                              Number(b.priority || 0) - Number(a.priority || 0),
+                          )[0]?.image ||
+                        ""
+                      }
+                      onChange={(value) => changeSingle("homepage", "bannerImage", value)}
+                      upload={upload}
+                      wide
+                    />
+                  ) : (
+                    <>
+                      <p className="manager-help">Added images become active slides. Set their order or pause a slide below, then publish.</p>
+                      <label className="add bulk-upload">
+                        {busy ? "Uploading…" : "＋ Add multiple images"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          multiple
+                          disabled={busy}
+                          onChange={(event) => {
+                            const files = [...(event.target.files || [])];
+                            event.target.value = "";
+                            uploadBannerImages(files);
+                          }}
+                        />
+                      </label>
+                      <div className="banner-slide-list">
+                        {(content.banners || []).map((item, index) => (
+                          <article className="record" key={index}>
+                            <div className="record-header">
+                              <span>
+                                {String(index + 1).padStart(2, "0")} <b>{item.titleNe || item.titleEn || `Slide ${index + 1}`}</b>
+                                <em className={`record-status ${item.active ? "is-active" : "is-inactive"}`}>
+                                  {item.active ? "Active" : "Inactive"}
+                                </em>
+                              </span>
+                              <button className="remove" onClick={() => removeItem(index, "banners")}>Remove</button>
+                            </div>
+                            <div className="form-grid">
+                              {bannerArea.fields.map(([key, label, type]) => (
+                                <Field
+                                  key={key}
+                                  field={key}
+                                  label={label}
+                                  type={type}
+                                  value={item[key] ?? ""}
+                                  onChange={(value) => changeItem(index, key, value, "banners")}
+                                  upload={upload}
+                                  wide={type === "textarea" || type === "image" || type === "pdf"}
+                                />
+                              ))}
+                            </div>
+                          </article>
+                        ))}
+                        {!(content.banners || []).length && (
+                          <div className="empty-slide">No slides yet. Add multiple images above to start the slideshow.</div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
+            </>
           ) : (
-            <div className="records">
+            <>
+              {active === "popups" && (
+                <section className="media-manager popup-manager">
+                  <div className="manager-heading">
+                    <div>
+                      <h2>Popup display</h2>
+                      <p>
+                        {(content.popupMode || "multiple") === "single"
+                          ? "Only the highest-priority active popup will appear."
+                          : "Each active popup can be browsed using the previous and next controls."}
+                      </p>
+                    </div>
+                    <div className="mode-switch" role="radiogroup" aria-label="Popup display mode">
+                      {["single", "multiple"].map((mode) => (
+                        <label
+                          className={(content.popupMode || "multiple") === mode ? "selected" : ""}
+                          key={mode}
+                        >
+                          <input
+                            type="radio"
+                            name="popup-mode"
+                            value={mode}
+                            checked={(content.popupMode || "multiple") === mode}
+                            onChange={() => setContent((c) => ({ ...c, popupMode: mode }))}
+                          />
+                          {mode === "single" ? "Single popup" : "Multiple popups"}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+              <div className="records">
               {(content[active] || []).length === 0 && (
                 <div className="empty">
                   <span>{current.icon}</span>
                   <h2>No {current.label.toLowerCase()} yet</h2>
                   <p>Add an item to publish it on the website.</p>
-                  <button className="add" onClick={addItem}>
+                  <button className="add" onClick={() => addItem()}>
                     ＋ Add first item
                   </button>
                 </div>
@@ -674,7 +792,7 @@ export default function App() {
                           item.nameNe ||
                           current.label.slice(0, -1)}
                       </b>
-                      {(active === "popups" || active === "banners") && (
+                      {active === "popups" && (
                         <em
                           className={`record-status ${item.active ? "is-active" : "is-inactive"}`}
                         >
@@ -709,7 +827,8 @@ export default function App() {
                   </div>
                 </article>
               ))}
-            </div>
+              </div>
+            </>
           )}
           {active !== "adminUsers" && (
             <div className="bottom-save">
