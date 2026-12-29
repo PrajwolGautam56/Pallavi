@@ -114,6 +114,10 @@ const pageIntro = {
     "आवधिक प्रतिवेदन खोज्नुहोस् र PDF डाउनलोड गर्नुहोस्।",
     "Search periodic reports and download PDFs.",
   ],
+  downloads: [
+    "फाराम, सूचना र अन्य सामग्री खोजेर डाउनलोड गर्नुहोस्।",
+    "Find and download forms, notices and other materials.",
+  ],
   gallery: [
     "सहकारीका कार्यक्रम र सामुदायिक गतिविधिका तस्बिर।",
     "Photos from cooperative and community activities.",
@@ -137,6 +141,23 @@ const cleanNepali = (value) =>
     .replace(/\u093e\u0948/g, "\u094c");
 const L = (ne, en, lang) =>
   lang === "ne" ? cleanNepali(ne || en) : en || ne || "";
+const serviceGroup = (item) => {
+  if (["general", "savings", "loans", "remittance", "insurance"].includes(item.group)) return item.group;
+  const title = `${item.titleNe || ""} ${item.titleEn || ""}`;
+  if (/loan|credit|कर्जा|ऋण/i.test(title)) return "loans";
+  if (/saving|deposit|बचत|निक्षेप/i.test(title)) return "savings";
+  if (/remit|digital|रेमिट|डिजिटल/i.test(title)) return "remittance";
+  if (/insurance|protect|बीमा|सुरक्षा/i.test(title)) return "insurance";
+  return "general";
+};
+const isCloudinaryRawFile = (value) => {
+  try {
+    const url = new URL(value);
+    return url.origin === "https://res.cloudinary.com" && /^\/[^/]+\/raw\/upload\//.test(url.pathname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 const A = ({ to, children, ...props }) => (
   <a href={to} {...props}>
     {children}
@@ -154,7 +175,8 @@ function App() {
   const path = window.location.pathname,
     slug = path.startsWith("/pages/")
       ? decodeURIComponent(path.split("/")[2] || "about")
-      : "home";
+      : "home",
+    serviceId = slug === "services" ? decodeURIComponent(path.split("/")[3] || "") : "";
   useEffect(() => {
     fetch(api("/api/content"), { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
@@ -211,20 +233,17 @@ function App() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [selectedNotice]);
-  const serviceSet =
-    slug === "services"
-      ? c.services || []
-      : (c.services || []).filter((x) => {
-          const terms = {
-            savings: /saving|deposit|बचत|निक्षेप/i,
-            loans: /loan|credit|कर्जा|ऋण/i,
-            remittance: /remit|digital|रेमिट|डिजिटल/i,
-            insurance: /insurance|protect|बीमा|सुरक्षा/i,
-          };
-          return terms[slug]?.test(
-            [x.titleNe, x.titleEn, x.descriptionNe, x.descriptionEn].join(" "),
-          );
-        });
+  const serviceEntries = (c.services || []).map((item, index) => ({
+    item, id: String(item.id || `service-${index + 1}`),
+  }));
+  const selectedService = serviceId ? serviceEntries.find((entry) => entry.id === serviceId)?.item : null;
+  const serviceSet = slug === "services" ? serviceEntries
+    : serviceEntries.filter(({ item }) => serviceGroup(item) === slug);
+  const chairPerson = (c.board || []).find((person) => {
+    const role = `${person.roleNe || ""} ${person.roleEn || ""}`;
+    return !/vice|deputy|उपाध्यक्ष/i.test(role) && /अध्यक्ष|chairperson|chairman|chairwoman|president/i.test(role);
+  });
+  const chairPhoto = hp.chairPhoto || chairPerson?.photo;
   const sectionTitle = (eyebrow, title, desc, href) => (
     <div className="sectionhead">
       <div>
@@ -252,6 +271,55 @@ function App() {
       ))}
     </div>
   );
+  const serviceCategoryCards = (entries) => entries.length ? (
+    <div className="grid3 service-categories">
+      {entries.map(({ item, id }) => (
+        <A className="service service-link" to={`/pages/services/${encodeURIComponent(id)}`} key={id}>
+          {item.image && <img className="service-cover" src={item.image} alt="" />}
+          {item.logo ? <img className="service-logo" src={item.logo} alt="" /> : <div className="symbol">{item.icon || "✦"}</div>}
+          <h3>{L(item.titleNe, item.titleEn, lang)}</h3>
+          <p>{L(item.descriptionNe, item.descriptionEn, lang)}</p>
+          <span className="service-more">{lang === "ne" ? "विवरण हेर्नुहोस् →" : "View services →"}</span>
+        </A>
+      ))}
+    </div>
+  ) : <p className="empty-message">{lang === "ne" ? "सेवाको विवरण चाँडै थपिनेछ।" : "Service details will be added soon."}</p>;
+  const serviceProducts = (items) => items.length ? (
+    <div className="grid3 service-products">
+      {items.map((item, index) => (
+        <article className="service product-card" key={index}>
+          {item.image && <img className="service-cover" src={item.image} alt={L(item.titleNe, item.titleEn, lang)} />}
+          {item.logo && <img className="service-logo" src={item.logo} alt="" />}
+          <h3>{L(item.titleNe, item.titleEn, lang)}</h3>
+          <p>{L(item.descriptionNe, item.descriptionEn, lang)}</p>
+        </article>
+      ))}
+    </div>
+  ) : <p className="empty-message">{lang === "ne" ? "थप योजनाको विवरण चाँडै थपिनेछ।" : "More details will be added soon."}</p>;
+  const downloadMaterials = (items) => {
+    const filtered = items
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => !query || JSON.stringify(item).toLowerCase().includes(query.toLowerCase()));
+    return (
+      <>
+        <label className="page-search">
+          <span>{lang === "ne" ? "सामग्री खोज्नुहोस्" : "Search materials"}</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={lang === "ne" ? "खोज्नुहोस्…" : "Search…"} />
+        </label>
+        <div className="grid3">
+          {filtered.map(({ item, index }) => (
+            <article className="service download-card" key={index}>
+              <div className="symbol">↓</div>
+              <h3>{L(item.titleNe, item.titleEn, lang)}</h3>
+              <p>{L(item.descriptionNe, item.descriptionEn, lang)}</p>
+              {item.url && <a className="pill" href={isCloudinaryRawFile(item.url) ? api(`/api/downloads/${index}`) : item.url} download={item.fileName || ""} target={isCloudinaryRawFile(item.url) ? undefined : "_blank"} rel="noreferrer">{lang === "ne" ? "डाउनलोड गर्नुहोस्" : "Download file"}</a>}
+            </article>
+          ))}
+        </div>
+        {!filtered.length && <p className="empty-message">{lang === "ne" ? "डाउनलोड सामग्री भेटिएन।" : "No download materials found."}</p>}
+      </>
+    );
+  };
   const peopleCards = (items) =>
     items.length ? (
       <div className="boardrow">
@@ -309,7 +377,7 @@ function App() {
           {(x.inchargeNe || x.inchargeEn) && (
             <div className="branch-incharge">
               <small>
-                {lang === "ne" ? "शाखा इन्चार्ज" : "Branch in-charge"}
+                {lang === "ne" ? "शाखा / सेवा केन्द्र इन्चार्ज" : "Branch / service centre in-charge"}
               </small>
               <b>{L(x.inchargeNe, x.inchargeEn, lang)}</b>
               {x.inchargePhone && (
@@ -538,18 +606,13 @@ function App() {
       );
     } else if (slug === "chair")
       content = (
-        <article className="message-panel">
-          <div className="symbol">✦</div>
-          <p className="page-copy">
-            {L(hp.chairMessageNe, hp.chairMessageEn, lang)}
-          </p>
-          <b>{lang === "ne" ? "मीना श्रेष्ठ" : "Mina Shrestha"}</b>
-          <br />
-          <small>
-            {lang === "ne"
-              ? "अध्यक्ष, सञ्चालक समिति"
-              : "Chairperson, Board of Directors"}
-          </small>
+        <article className="message-panel chair-message">
+          {chairPhoto && <div className="chair-message-photo"><img src={chairPhoto} alt={L(chairPerson?.nameNe, chairPerson?.nameEn, lang) || (lang === "ne" ? "अध्यक्ष" : "President")} /></div>}
+          <div>
+            <p className="page-copy">{L(hp.chairMessageNe, hp.chairMessageEn, lang)}</p>
+            {chairPerson && <b>{L(chairPerson.nameNe, chairPerson.nameEn, lang)}</b>}
+            <small>{lang === "ne" ? "अध्यक्ष, सञ्चालक समिति" : "President, Board of Directors"}</small>
+          </div>
         </article>
       );
     else if (slug === "board")
@@ -587,32 +650,46 @@ function App() {
     else if (
       ["services", "savings", "loans", "remittance", "insurance"].includes(slug)
     )
-      content = (
+      content = serviceId ? (
+        selectedService ? (
+          <>
+            <div className="service-detail-intro">
+              {selectedService.image && <img className="service-detail-image" src={selectedService.image} alt={L(selectedService.titleNe, selectedService.titleEn, lang)} />}
+              <div>
+                {selectedService.logo && <img className="service-logo" src={selectedService.logo} alt="" />}
+                <p className="page-copy">{L(selectedService.descriptionNe, selectedService.descriptionEn, lang)}</p>
+              </div>
+            </div>
+            <h2 className="inner-heading">{lang === "ne" ? "उपलब्ध सेवा तथा योजना" : "Available services and plans"}</h2>
+            {serviceProducts(Array.isArray(selectedService.items) ? selectedService.items : [])}
+            <A className="textlink service-back" to="/pages/services">← {t.services}</A>
+          </>
+        ) : <p className="empty-message">{data ? (lang === "ne" ? "सेवा भेटिएन।" : "Service not found.") : (lang === "ne" ? "लोड हुँदैछ…" : "Loading…")}</p>
+      ) : (
         <>
-          {serviceCards(serviceSet.length ? serviceSet : c.services || [])}
-          <p className="rate-note">
-            {lang === "ne"
-              ? "ब्याजदर तथा विस्तृत सर्तका लागि नजिकको शाखामा सम्पर्क गर्नुहोस्।"
-              : "Contact a branch for current rates and detailed terms."}
-          </p>
+          {serviceCategoryCards(serviceSet)}
+          <p className="rate-note">{lang === "ne"
+            ? "ब्याजदर तथा विस्तृत सर्तका लागि नजिकको शाखामा सम्पर्क गर्नुहोस्।"
+            : "Contact a branch for current rates and detailed terms."}</p>
         </>
       );
     else if (slug === "news") content = notices(c.notices || []);
     else if (slug === "publications")
       content = notices(c.publications || [], true);
+    else if (slug === "downloads") content = downloadMaterials(c.downloads || []);
     else if (slug === "gallery")
       content = (
         <div className="gallery-grid">
-          {(c.gallery || []).map((x, i) => (
-            <article className="gallery-card" key={i}>
-              {x.image && (
-                <img src={x.image} alt={L(x.titleNe, x.titleEn, lang)} />
-              )}
-              <h3>{L(x.titleNe, x.titleEn, lang)}</h3>
-              <small>{x.date}</small>
-            </article>
-          ))}
-          {!c.gallery?.length && (
+          {(c.gallery || []).flatMap((album, albumIndex) =>
+            [album.image, ...(Array.isArray(album.images) ? album.images : [])].filter(Boolean).map((image, photoIndex) => (
+              <article className="gallery-card" key={`${albumIndex}-${photoIndex}`}>
+                <a href={image} target="_blank" rel="noreferrer"><img src={image} alt={L(album.titleNe, album.titleEn, lang) || "Gallery photo"} /></a>
+                <h3>{L(album.titleNe, album.titleEn, lang)}</h3>
+                <small>{album.date}</small>
+              </article>
+            )),
+          )}
+          {!(c.gallery || []).some((album) => album.image || album.images?.length) && (
             <p className="empty-message">
               {lang === "ne"
                 ? "तस्बिरहरू चाँडै थपिनेछन्।"
@@ -718,8 +795,8 @@ function App() {
             <div className="eyebrow">
               {lang === "ne" ? "पल्लवी सहकारी" : "PALLABI COOPERATIVE"}
             </div>
-            <h1>{t[slug]}</h1>
-            <p>{lang === "ne" ? ne : en}</p>
+            <h1>{selectedService ? L(selectedService.titleNe, selectedService.titleEn, lang) : t[slug]}</h1>
+            <p>{selectedService ? L(selectedService.descriptionNe, selectedService.descriptionEn, lang) : (lang === "ne" ? ne : en)}</p>
           </div>
         </section>
         <section className="section white">
@@ -814,7 +891,7 @@ function App() {
             </div>
             <A to="/pages/news">{t.news}</A>
             <A to="/pages/publications">{t.publications}</A>
-            <A to="/pages/publications">{t.downloads}</A>
+            <A to="/pages/downloads">{t.downloads}</A>
             <A to="/pages/careers">{t.careers}</A>
             <A to="/pages/contact">{t.contact}</A>
           </div>
@@ -829,13 +906,14 @@ function App() {
         {slug === "home" ? (
           <>
             <section
-              className="hero"
+              className={`hero ${currentBanner?.image ? "has-visual" : ""}`}
               style={
                 currentBanner?.image
                   ? { "--hero-image": `url("${currentBanner.image}")` }
                   : {}
               }
             >
+              {currentBanner?.image && <div className="hero-visual" aria-hidden="true"><img src={currentBanner.image} alt="" /></div>}
               <div className="wrap">
                 <div className="herocopy">
                   <div className="eyebrow">
@@ -927,7 +1005,7 @@ function App() {
                     : "Start here for savings, credit and community services.",
                   "/pages/services",
                 )}
-                {serviceCards((c.services || []).slice(0, 3))}
+                {serviceCategoryCards(serviceEntries.slice(0, 3))}
               </div>
             </section>
             <section className="section aboutband">
@@ -1001,10 +1079,14 @@ function App() {
                     : "Read the full message →"}
                 </A>
               </div>
-              <div className="chairphoto chair-emblem">
-                <img src="/logo.png" alt="Pallabi cooperative emblem" />
-                <span>PALLABI COOPERATIVE</span>
-              </div>
+              {chairPhoto ? (
+                <div className="chairphoto chair-portrait"><img src={chairPhoto} alt={L(chairPerson?.nameNe, chairPerson?.nameEn, lang) || (lang === "ne" ? "अध्यक्ष" : "President")} /></div>
+              ) : (
+                <div className="chairphoto chair-emblem">
+                  <img src="/logo.png" alt="Pallabi cooperative emblem" />
+                  <span>PALLABI COOPERATIVE</span>
+                </div>
+              )}
             </section>
           </>
         ) : (
@@ -1049,7 +1131,7 @@ function App() {
             </div>
             {[
               ["Explore", ["about", "services", "board", "news", "careers"]],
-              ["Head office", ["branches", "contact", "publications"]],
+              ["Head office", ["branches", "contact", "publications", "downloads"]],
             ].map(([heading, items]) => (
               <div key={heading}>
                 <h3>

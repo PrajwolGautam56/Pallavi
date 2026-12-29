@@ -39,6 +39,7 @@ const defaultContent = {
   committees: [],
   notices: [],
   publications: [],
+  downloads: [],
   gallery: [],
   careers: [],
   banners: [],
@@ -63,6 +64,7 @@ const areas = [
       ["aboutEn", "About summary · English", "textarea"],
       ["chairMessageNe", "अध्यक्षको सन्देश · नेपाली", "textarea"],
       ["chairMessageEn", "Chairperson’s message · English", "textarea"],
+      ["chairPhoto", "President photo (uses board photo if empty)", "image"],
     ],
   },
   {
@@ -131,6 +133,9 @@ const areas = [
       ["descriptionNe", "विवरण · नेपाली", "textarea"],
       ["descriptionEn", "Description · English", "textarea"],
       ["icon", "Icon / symbol"],
+      ["group", "Service category", "service-group"],
+      ["logo", "Service logo", "image"],
+      ["image", "Service cover photo", "image"],
     ],
   },
   {
@@ -145,9 +150,9 @@ const areas = [
       ["addressEn", "Address · English", "textarea"],
       ["phone", "Office phone"],
       ["mobile", "Mobile"],
-      ["inchargeNe", "शाखा इन्चार्जको नाम · नेपाली"],
-      ["inchargeEn", "Branch in-charge name · English"],
-      ["inchargePhone", "Branch in-charge phone"],
+      ["inchargeNe", "शाखा / सेवा केन्द्र इन्चार्जको नाम · नेपाली"],
+      ["inchargeEn", "Branch / service centre in-charge name · English"],
+      ["inchargePhone", "Branch / service centre in-charge phone"],
       ["map", "Map URL"],
     ],
   },
@@ -197,6 +202,19 @@ const areas = [
       ["period", "Reporting period"],
       ["date", "Publish date"],
       ["url", "Upload PDF report", "pdf"],
+    ],
+  },
+  {
+    key: "downloads",
+    label: "Downloads",
+    icon: "↓",
+    fields: [
+      ["titleNe", "शीर्षक · नेपाली"],
+      ["titleEn", "Title · English"],
+      ["descriptionNe", "विवरण · नेपाली", "textarea"],
+      ["descriptionEn", "Description · English", "textarea"],
+      ["fileName", "Download file name (optional)"],
+      ["url", "Download material", "file"],
     ],
   },
   {
@@ -268,6 +286,51 @@ const areas = [
     ],
   },
 ];
+const serviceItemFields = [
+  ["titleNe", "Item name · नेपाली"],
+  ["titleEn", "Item name · English"],
+  ["descriptionNe", "Description · नेपाली", "textarea"],
+  ["descriptionEn", "Description · English", "textarea"],
+  ["logo", "Provider / product logo", "image"],
+  ["image", "Product photo", "image"],
+];
+const prepareContent = (data) => {
+  const content = { ...defaultContent, ...data };
+  return {
+    ...content,
+    services: (content.services || []).map((item, index) => ({
+      ...item,
+      id: item.id || `service-${index + 1}`,
+      items: Array.isArray(item.items) ? item.items : [],
+    })),
+  };
+};
+const newServiceId = () =>
+  globalThis.crypto?.randomUUID?.() || `service-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+async function uploadImageBatch(files) {
+  const results = new Array(files.length);
+  let next = 0;
+  async function worker() {
+    while (next < files.length) {
+      const index = next++;
+      const file = files[index];
+      try {
+        const form = new FormData();
+        form.append("image", file);
+        const response = await fetch(api("/api/admin/media"), {
+          method: "POST", credentials: "include", body: form,
+        });
+        const data = await response.json();
+        if (!response.ok || !data.url) throw Error(data.error || `Could not upload ${file.name}`);
+        results[index] = { url: data.url, name: file.name };
+      } catch (error) {
+        results[index] = { error };
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, files.length) }, worker));
+  return results;
+}
 const bannerArea = {
   key: "banners",
   label: "Hero banner slides",
@@ -325,7 +388,7 @@ export default function App() {
             setRole(session.role || "editor");
             return fetch(api("/api/content"), { credentials: "include" })
               .then((x) => x.json())
-              .then((d) => setContent({ ...defaultContent, ...d }));
+              .then((d) => setContent(prepareContent(d)));
           });
       })
       .catch(() => {});
@@ -348,7 +411,7 @@ export default function App() {
       const d = await r.json();
       if (!r.ok) throw Error(d.error || "Could not sign in");
       const cr = await fetch(api("/api/content"), { credentials: "include" });
-      setContent({ ...defaultContent, ...(await cr.json()) });
+      setContent(prepareContent(await cr.json()));
       setRole(d.role || "editor");
       setLogged(true);
       setPass("");
@@ -402,18 +465,42 @@ export default function App() {
   function addItem(section = active) {
     const area = section === "banners" ? bannerArea : areas.find((a) => a.key === section);
     if (!area) return;
+    const item = emptyItem(area);
+    if (section === "services") Object.assign(item, { id: newServiceId(), items: [] });
     setContent((c) => ({
       ...c,
-      [section]: [...(c[section] || []), emptyItem(area)],
+      [section]: [...(c[section] || []), item],
     }));
     setFilter("");
   }
   function removeItem(index, section = active) {
+    if (busy) return;
     if (!confirm("Remove this item from the website?")) return;
     setContent((c) => ({
       ...c,
       [section]: (c[section] || []).filter((_, i) => i !== index),
     }));
+  }
+  function updateServiceItems(index, update) {
+    setContent((c) => ({
+      ...c,
+      services: (c.services || []).map((service, i) =>
+        i === index ? { ...service, items: update(service.items || []) } : service,
+      ),
+    }));
+  }
+  function changeServiceItem(index, itemIndex, key, value) {
+    updateServiceItems(index, (items) =>
+      items.map((item, i) => i === itemIndex ? { ...item, [key]: value } : item),
+    );
+  }
+  function addServiceItem(index) {
+    updateServiceItems(index, (items) => [...items, emptyItem({ fields: serviceItemFields })]);
+  }
+  function removeServiceItem(index, itemIndex) {
+    if (busy) return;
+    if (!confirm("Remove this service item?")) return;
+    updateServiceItems(index, (items) => items.filter((_, i) => i !== itemIndex));
   }
   async function upload(file, onUrl) {
     if (!file) return;
@@ -442,26 +529,12 @@ export default function App() {
     setBusy(true);
     setError("");
     try {
-      const results = await Promise.allSettled(
-        files.map(async (file) => {
-          const form = new FormData();
-          form.append("image", file);
-          const response = await fetch(api("/api/admin/media"), {
-            method: "POST",
-            credentials: "include",
-            body: form,
-          });
-          const data = await response.json();
-          if (!response.ok)
-            throw Error(data.error || `Could not upload ${file.name}`);
-          return data.url;
-        }),
-      );
+      const results = await uploadImageBatch(files);
       const urls = results
-        .filter((result) => result.status === "fulfilled")
-        .map((result) => result.value);
-      const failures = results.filter((result) => result.status === "rejected");
-      if (!urls.length) throw failures[0]?.reason || Error("Upload failed.");
+        .filter((result) => result.url)
+        .map((result) => result.url);
+      const failures = results.filter((result) => result.error);
+      if (!urls.length) throw failures[0]?.error || Error("Upload failed.");
       setContent((current) => {
         const existing = current.banners || [];
         const highestPriority = Math.max(
@@ -486,6 +559,33 @@ export default function App() {
       } else {
         flash(`${urls.length} slide image(s) added. Publish changes to show them.`);
       }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function uploadGalleryPhotos(files, albumIndex = null) {
+    if (!files.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const results = await uploadImageBatch(files);
+      const uploaded = results.filter((result) => result.url);
+      const failed = results.filter((result) => result.error);
+      if (!uploaded.length) throw failed[0]?.error || Error("Photo upload failed.");
+      setContent((c) => ({
+        ...c,
+        gallery: albumIndex === null
+          ? [...(c.gallery || []), ...uploaded.map(({ url, name }) => ({
+              titleNe: "", titleEn: name.replace(/\.[^.]+$/, ""), image: url, images: [], date: "",
+            }))]
+          : (c.gallery || []).map((album, index) => index === albumIndex
+              ? { ...album, images: [...(album.images || []), ...uploaded.map((photo) => photo.url)] }
+              : album),
+      }));
+      if (failed.length) setError(`${failed.length} photo(s) failed to upload. Successful photos were added.`);
+      else flash(`${uploaded.length} photo(s) added. Publish changes to show them.`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -607,7 +707,20 @@ export default function App() {
                       : "Manage content shown on the public website."}
               </p>
             </div>
-            {!current.single && active !== "adminUsers" && (
+            {active === "gallery" ? (
+              <div className="media-actions">
+                <label className="add bulk-upload">
+                  {busy ? "Uploading…" : "＋ Add multiple photos"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy}
+                    onChange={(event) => {
+                      const files = [...(event.target.files || [])];
+                      event.target.value = "";
+                      uploadGalleryPhotos(files);
+                    }} />
+                </label>
+                <button className="add" onClick={() => addItem()}>＋ Add album</button>
+              </div>
+            ) : !current.single && active !== "adminUsers" && (
               <button className="add" onClick={() => addItem()}>
                 ＋ Add {current.label.slice(0, -1)}
               </button>
@@ -621,6 +734,7 @@ export default function App() {
               <div className="form-grid">
                 {current.fields.map(([key, label, type]) => (
                   <Field
+                    disabled={busy}
                     key={key}
                     field={key}
                     label={label}
@@ -661,6 +775,7 @@ export default function App() {
                   </div>
                   {(content.bannerMode || "single") === "single" ? (
                     <Field
+                      disabled={busy}
                       field="bannerImage"
                       label="Single hero banner image"
                       type="image"
@@ -709,11 +824,12 @@ export default function App() {
                                   {item.active ? "Active" : "Inactive"}
                                 </em>
                               </span>
-                              <button className="remove" onClick={() => removeItem(index, "banners")}>Remove</button>
+                              <button className="remove" disabled={busy} onClick={() => removeItem(index, "banners")}>Remove</button>
                             </div>
                             <div className="form-grid">
                               {bannerArea.fields.map(([key, label, type]) => (
                                 <Field
+                                  disabled={busy}
                                   key={key}
                                   field={key}
                                   label={label}
@@ -802,6 +918,7 @@ export default function App() {
                     </span>
                     <button
                       className="remove"
+                      disabled={busy}
                       onClick={() => removeItem(index)}
                     >
                       Remove
@@ -810,21 +927,73 @@ export default function App() {
                   <div className="form-grid">
                     {current.fields.map(([key, label, type]) => (
                       <Field
+                        disabled={busy}
                         key={key}
                         field={key}
                         label={label}
                         type={type}
                         value={item[key] ?? ""}
                         onChange={(v) => changeItem(index, key, v)}
+                        onFileName={active === "downloads" && key === "url"
+                          ? (name) => changeItem(index, "fileName", name) : undefined}
                         upload={upload}
                         wide={
                           type === "textarea" ||
                           type === "image" ||
-                          type === "pdf"
+                          type === "pdf" || type === "file"
                         }
                       />
                     ))}
                   </div>
+                  {active === "gallery" && (
+                    <div className="record-extra">
+                      <div className="manager-heading">
+                        <div><h2>More album photos</h2><p>Keep the cover and add more photos to this album.</p></div>
+                        <label className="add bulk-upload">
+                          ＋ Add photos
+                          <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy}
+                            onChange={(event) => {
+                              const files = [...(event.target.files || [])];
+                              event.target.value = "";
+                              uploadGalleryPhotos(files, index);
+                            }} />
+                        </label>
+                      </div>
+                      <div className="extra-photo-grid">
+                        {(item.images || []).map((image, photoIndex) => (
+                          <div key={`${image}-${photoIndex}`}>
+                            <img src={image} alt={`Album photo ${photoIndex + 1}`} />
+                            <button className="remove" disabled={busy} onClick={() => changeItem(index, "images", item.images.filter((_, i) => i !== photoIndex))}>Remove</button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {active === "services" && (
+                    <div className="record-extra">
+                      <div className="manager-heading">
+                        <div><h2>Services within this category</h2><p>Add products, loan schemes or remittance providers with photos and logos.</p></div>
+                        <button className="add" onClick={() => addServiceItem(index)}>＋ Add item</button>
+                      </div>
+                      <div className="nested-records">
+                        {(item.items || []).map((child, childIndex) => (
+                          <article className="record" key={childIndex}>
+                            <div className="record-header">
+                              <b>{child.titleEn || child.titleNe || `Item ${childIndex + 1}`}</b>
+                              <button className="remove" disabled={busy} onClick={() => removeServiceItem(index, childIndex)}>Remove</button>
+                            </div>
+                            <div className="form-grid">
+                              {serviceItemFields.map(([key, label, type]) => (
+                                <Field disabled={busy} key={key} field={key} label={label} type={type} value={child[key] ?? ""}
+                                  onChange={(value) => changeServiceItem(index, childIndex, key, value)}
+                                  upload={upload} wide={type === "textarea" || type === "image"} />
+                              ))}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </article>
               ))}
               </div>
@@ -991,7 +1160,21 @@ function AccountManagement() {
   );
 }
 
-function Field({ field, label, type, value, onChange, upload, wide }) {
+function Field({ field, label, type, value, onChange, onFileName, upload, wide, disabled }) {
+  if (type === "service-group")
+    return (
+      <label className={`field ${wide ? "wide" : ""}`}>
+        <span>{label}</span>
+        <select value={value || ""} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Automatic from name</option>
+          <option value="general">General service</option>
+          <option value="savings">Savings</option>
+          <option value="loans">Loan schemes</option>
+          <option value="remittance">Remittance</option>
+          <option value="insurance">Insurance</option>
+        </select>
+      </label>
+    );
   if (type === "toggle")
     return (
       <div className={`field ${wide ? "wide" : ""}`}>
@@ -1011,7 +1194,7 @@ function Field({ field, label, type, value, onChange, upload, wide }) {
         </label>
       </div>
     );
-  if (type === "image" || type === "pdf")
+  if (type === "image" || type === "pdf" || type === "file")
     return (
       <div className={`field ${wide ? "wide" : ""}`}>
         <span>{label}</span>
@@ -1027,6 +1210,9 @@ function Field({ field, label, type, value, onChange, upload, wide }) {
               </a>
             </div>
           )}
+          {value && type === "file" && (
+            <a href={value} target="_blank" rel="noreferrer">Open uploaded material ↗</a>
+          )}
           <input
             className="url-input"
             value={value}
@@ -1036,10 +1222,10 @@ function Field({ field, label, type, value, onChange, upload, wide }) {
           <div className="file-row">
             <div>
               <b>
-                {type === "pdf" ? "Choose a PDF file" : "Choose an image file"}
+                {type === "pdf" ? "Choose a PDF file" : type === "file" ? "Choose a document" : "Choose an image file"}
               </b>
               <small>
-                {type === "pdf"
+                {type === "file" ? "PDF, Office, ZIP or TXT · maximum 20 MB" : type === "pdf"
                   ? "PDF · maximum 20 MB"
                   : "JPG, PNG or WebP · maximum 20 MB"}
               </small>
@@ -1047,12 +1233,17 @@ function Field({ field, label, type, value, onChange, upload, wide }) {
             <label className="file-picker">
               <input
                 type="file"
+                disabled={disabled}
                 accept={
-                  type === "pdf"
+                  type === "file" ? ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt" : type === "pdf"
                     ? "application/pdf"
                     : "image/jpeg,image/png,image/webp"
                 }
-                onChange={(e) => upload(e.target.files[0], onChange)}
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) upload(file, (url) => { onChange(url); onFileName?.(file.name); });
+                  e.target.value = "";
+                }}
               />
               <span>{value ? "Replace file" : "Choose file"}</span>
             </label>
