@@ -1062,31 +1062,38 @@ function App() {
                 {branchCards((c.branches || []).slice(0, 5))}
               </div>
             </section>
-            <section className="chair">
-              <div className="chaircopy">
-                <div className="eyebrow">
-                  {lang === "ne" ? "अध्यक्षको सन्देश" : "CHAIRPERSON’S MESSAGE"}
+            <section className="chair-section" aria-labelledby="chair-heading">
+              <div className="wrap">
+                <div className="chair-panel">
+                  <figure className="chair-profile">
+                    <div className={`chair-image-frame ${chairPhoto ? "" : "is-emblem"}`}>
+                      <img
+                        src={chairPhoto || "/logo.png"}
+                        alt={chairPhoto ? L(chairPerson?.nameNe, chairPerson?.nameEn, lang) || (lang === "ne" ? "अध्यक्ष" : "President") : "Pallabi Cooperative logo"}
+                      />
+                    </div>
+                    <figcaption>
+                      <strong>{chairPhoto && chairPerson ? L(chairPerson.nameNe, chairPerson.nameEn, lang) : (lang === "ne" ? "पल्लवी सहकारी" : "Pallabi Cooperative")}</strong>
+                      {chairPhoto && <span>{lang === "ne" ? "अध्यक्ष, सञ्चालक समिति" : "Chairperson, Board of Directors"}</span>}
+                    </figcaption>
+                  </figure>
+                  <div className="chair-content">
+                    <div className="eyebrow">
+                      {lang === "ne" ? "अध्यक्षको सन्देश" : "CHAIRPERSON’S MESSAGE"}
+                    </div>
+                    <h2 id="chair-heading">
+                      {lang === "ne" ? "पल्लवी परिवारमा स्वागत छ" : "Welcome to Pallabi"}
+                    </h2>
+                    <p className="chair-excerpt">{L(hp.chairMessageNe, hp.chairMessageEn, lang)}</p>
+                    <A className="chair-link" to="/pages/chair">
+                      {lang === "ne" ? "पूरा सन्देश पढ्नुहोस्" : "Read the full message"}
+                      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none">
+                        <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </A>
+                  </div>
                 </div>
-                <h2>
-                  {lang === "ne"
-                    ? "पल्लवी परिवारमा स्वागत छ"
-                    : "Welcome to Pallabi"}
-                </h2>
-                <p>{L(hp.chairMessageNe, hp.chairMessageEn, lang)}</p>
-                <A className="pill" to="/pages/chair">
-                  {lang === "ne"
-                    ? "पूरा सन्देश पढ्नुहोस् →"
-                    : "Read the full message →"}
-                </A>
               </div>
-              {chairPhoto ? (
-                <div className="chairphoto chair-portrait"><img src={chairPhoto} alt={L(chairPerson?.nameNe, chairPerson?.nameEn, lang) || (lang === "ne" ? "अध्यक्ष" : "President")} /></div>
-              ) : (
-                <div className="chairphoto chair-emblem">
-                  <img src="/logo.png" alt="Pallabi cooperative emblem" />
-                  <span>PALLABI COOPERATIVE</span>
-                </div>
-              )}
             </section>
           </>
         ) : (
