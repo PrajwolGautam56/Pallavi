@@ -111,8 +111,8 @@ const pageIntro = {
     "Latest notices, activities and announcements.",
   ],
   publications: [
-    "आवधिक प्रतिवेदन खोज्नुहोस् र PDF डाउनलोड गर्नुहोस्।",
-    "Search periodic reports and download PDFs.",
+    "आवधिक प्रतिवेदन खोज्नुहोस् र PDF हेर्नुहोस्।",
+    "Search and view periodic reports.",
   ],
   downloads: [
     "फाराम, सूचना र अन्य सामग्री खोजेर डाउनलोड गर्नुहोस्।",
@@ -411,19 +411,20 @@ function App() {
       )}
       <div className={docs ? "grid3" : "notice-list"}>
         {items
+          .map((x, index) => ({ x, index }))
           .filter(
-            (x) =>
+            ({ x }) =>
               !query ||
               JSON.stringify(x).toLowerCase().includes(query.toLowerCase()),
           )
-          .map((x, i) => (
+          .map(({ x, index }) => (
             <article
               className={
                 docs
                   ? "service download-card"
                   : `notice ${x.image ? "has-image" : ""}`
               }
-              key={i}
+              key={index}
             >
               {docs ? (
                 <>
@@ -434,11 +435,11 @@ function App() {
                   {(x.url || x.pdf) && (
                     <a
                       className="pill"
-                      href={x.url || x.pdf}
+                      href={isCloudinaryRawFile(x.url || x.pdf) || /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(x.url || x.pdf) ? api(`/api/reports/${index}`) : (x.url || x.pdf)}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {lang === "ne" ? "PDF डाउनलोड गर्नुहोस्" : "Download PDF"}
+                      {lang === "ne" ? "PDF हेर्नुहोस् ↗" : "View PDF ↗"}
                     </a>
                   )}
                 </>
