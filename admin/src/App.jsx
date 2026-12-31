@@ -647,6 +647,7 @@ export default function App() {
           {areas.map((a) => (
             <button
               key={a.key}
+              title={a.label}
               className={active === a.key ? "selected" : ""}
               onClick={() => {
                 setActive(a.key);

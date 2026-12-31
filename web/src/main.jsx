@@ -164,7 +164,13 @@ const A = ({ to, children, ...props }) => (
   </a>
 );
 function App() {
-  const [lang, setLang] = useState("ne"),
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem("pallabi-language") === "en" ? "en" : "ne";
+    } catch {
+      return "ne";
+    }
+  }),
     [data, setData] = useState(null),
     [menu, setMenu] = useState(false),
     [query, setQuery] = useState(""),
@@ -186,6 +192,11 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.body.classList.toggle("ne", lang === "ne");
+    try {
+      localStorage.setItem("pallabi-language", lang);
+    } catch {
+      // The language still works for this page if storage is unavailable.
+    }
   }, [lang]);
   useEffect(() => {
     const title = labels[lang][slug] || "Pallabi Cooperative";

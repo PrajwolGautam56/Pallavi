@@ -32,3 +32,20 @@
 .extra-photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
 .nested-records{display:grid;gap:12px}
 .field select{width:100%;border:1px solid #dfe5da;border-radius:7px;padding:12px 13px;background:#fff;color:#1b2b20;font:inherit}
+.sidebar nav{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  align-content:start;
+  scrollbar-width:thin;
+  scrollbar-color:#73977a transparent;
+}
+.sidebar .brand,.sidebar .side-label,.sidebar .sidebottom{flex-shrink:0}
+.sidebar nav button{min-width:0;flex-shrink:0}
+.sidebar nav button:focus-visible{outline:2px solid #b5d56d;outline-offset:-2px}
+@media(max-width:620px){
+  .sidebar nav button:not(.selected){display:flex}
+  .sidebar nav button{font-size:0}
+  .sidebar nav button i{flex:none}
+}
