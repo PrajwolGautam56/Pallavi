@@ -459,3 +459,29 @@ body.ne .drop>button{font-family:'Noto Sans Devanagari','Mukta',sans-serif}
 @media(prefers-reduced-motion:reduce){
   .chair-link{transition:none}
 }
+
+/* Keep complete portraits visible inside square frames. */
+.tree-person img,.person img,.chair-message-photo img,.chair-image-frame img{
+  object-fit:contain;
+  object-position:center;
+  background:#e8eee5;
+}
+.tree-person img{width:132px;height:132px}
+.person img,.chair-message-photo img,.chair-image-frame img{
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+}
+/* Show the whole banner at a restrained height on every screen. */
+.vision-mission-page>img{
+  width:100%;
+  height:clamp(150px,25vw,300px);
+  min-height:0;
+  max-height:300px;
+  object-fit:contain;
+  object-position:center;
+  background:#e9eee3;
+}
+@media(max-width:700px){
+  .vision-mission-page>img{height:clamp(140px,42vw,210px)}
+}
